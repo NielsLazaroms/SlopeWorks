@@ -73,15 +73,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Node for tools/ci-sync-content.mjs; the build itself runs in Docker. No test step, like
+      # main.yml: src/app/app.spec.ts and home-page.spec.ts are still the CLI's scaffold specs.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-
-      - name: Test
-        run: |
-          npm ci
-          npm test -- --watch=false
 
       - name: Upload the base and fetch the published content
         id: content

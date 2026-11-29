@@ -27,15 +27,14 @@ cluster, it is there on three test addresses, one per build:
   is visible on the next page load; the prerendered HTML catches up with the next build.
 - **Deploy.** `.github/workflows/deploy-cluster.yml`, on a push to `main`, a publish in the
   manager (`repository_dispatch`) or by hand:
-  1. tests;
-  2. `tools/ci-sync-content.mjs`: uploads this commit's content files to the manager as the
+  1. `tools/ci-sync-content.mjs`: uploads this commit's content files to the manager as the
      site's base and fetches what is published (the owner's edits over that base), which the
      build prerenders;
-  3. builds and pushes `hephasoft/slopeworks-site:<time>-<sha>-c<content hash>`; the Firebase
+  2. builds and pushes `hephasoft/slopeworks-site:<time>-<sha>-c<content hash>`; the Firebase
      values reach the build as a BuildKit secret;
-  4. the manager sets that tag on the Deployment `slopeworks-site` (GitHub's runners can't reach
+  3. the manager sets that tag on the Deployment `slopeworks-site` (GitHub's runners can't reach
      the cluster's API) and the workflow waits until the new pod serves;
-  5. checks that each test address serves its own build.
+  4. checks that each test address serves its own build.
 
 ## Secrets (GitHub)
 
