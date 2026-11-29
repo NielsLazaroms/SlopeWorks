@@ -1,0 +1,175 @@
+# Builds the three domains (.nl, .be, .eu) into one image and puts it live on the platform
+# cluster (deploy/README.md). Next to main.yml, which keeps uploading to the FTP hosting until the
+# domains' DNS points at the cluster.
+#   - on a push to main;
+#   - when the owner publishes in MnWebManager (repository_dispatch `content-published`), so the
+#     prerendered pages carry the new texts (visitors already see them through the content proxy);
+#   - by hand (Actions > Deploy to the cluster > Run workflow), optionally keeping the owner's
+#     wording where this commit changes texts they changed too.
+# This runner cannot reach the cluster's API, so MnWebManager does the rollout: it sets the tag
+# this run pushed on the Deployment slopeworks-site and reports when the new pod serves.
+#
+# Secrets: DOCKERHUB_USERNAME / DOCKERHUB_TOKEN (may push to hephasoft/slopeworks-site),
+# MN_DEPLOY_TOKEN (the site's deploy token from the manager) and the FIREBASE_* the build needs.
+name: Deploy to the cluster
+
+on:
+  push:
+    # mn-web-manager: only while this branch is tested; removed before it is merged.
+    branches: [main, mn-web-manager]
+  repository_dispatch:
+    types: [content-published]
+  workflow_dispatch:
+    inputs:
+      keep_owner:
+        description: Keep the owner's wording where this commit changes texts they changed too
+        type: boolean
+        default: false
+
+# One deploy at a time; a publish during a run queues one more, which builds the latest.
+concurrency:
+  group: deploy-cluster
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: docker.io/hephasoft/slopeworks-site
+  MANAGER_URL: https://mnwebmanager.mn-platform.tech
+  SLUG: slopeworks
+
+jobs:
+  # Until the secrets are set, a push does nothing instead of failing.
+  secrets:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          A: ${{ secrets.DOCKERHUB_USERNAME }}
+          B: ${{ secrets.DOCKERHUB_TOKEN }}
+          C: ${{ secrets.MN_DEPLOY_TOKEN }}
+        run: |
+          if [ -n "$A" ] && [ -n "$B" ] && [ -n "$C" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::DOCKERHUB_USERNAME, DOCKERHUB_TOKEN or MN_DEPLOY_TOKEN is not set: nothing deployed"
+          fi
+
+  deploy:
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+      FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+      FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Test
+        run: |
+          npm ci
+          npm test -- --watch=false
+
+      - name: Upload the base and fetch the published content
+        id: content
+        env:
+          MN_DEPLOY_TOKEN: ${{ secrets.MN_DEPLOY_TOKEN }}
+          KEEP_OWNER: ${{ inputs.keep_owner && 'true' || 'false' }}
+        run: node tools/ci-sync-content.mjs
+
+      - name: Tag
+        id: tag
+        run: |
+          time=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d%H%M%S)
+          echo "tag=${time}-$(git rev-parse --short=7 HEAD)-c${{ steps.content.outputs.hash }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        run: |
+          # The Firebase values reach the build as a secret, not as a file in the image.
+          env_file="$RUNNER_TEMP/firebase.env"
+          env | grep '^FIREBASE_' > "$env_file"
+          DOCKER_BUILDKIT=1 docker build --secret "id=firebase,src=$env_file" \
+            --build-context "content=${{ steps.content.outputs.content }}" \
+            -t "$IMAGE:${{ steps.tag.outputs.tag }}" .
+          rm -f "$env_file"
+          docker push "$IMAGE:${{ steps.tag.outputs.tag }}"
+
+      - name: Roll out
+        env:
+          MN_DEPLOY_TOKEN: ${{ secrets.MN_DEPLOY_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          api="$MANAGER_URL/api/sites/$SLUG/rollout"
+          auth="Authorization: Bearer $MN_DEPLOY_TOKEN"
+          curl -fsS -X POST "$api" -H "$auth" -H 'content-type: application/json' \
+            -d "{\"tag\":\"$TAG\"}"
+          echo
+          for i in $(seq 1 40); do
+            sleep 5
+            status=$(curl -fsS "$api" -H "$auth")
+            state=$(echo "$status" | jq -r .state)
+            tag=$(echo "$status" | jq -r .tag)
+            echo "$state ($tag): $(echo "$status" | jq -c '{updated, available, replicas}')"
+            if [ "$tag" != "$TAG" ]; then
+              echo "::error::the deployment now runs $tag, not $TAG (another deploy?)"; exit 1
+            fi
+            if [ "$state" = ready ]; then exit 0; fi
+            if [ "$state" = failed ]; then
+              echo "::error::the rollout failed: $(echo "$status" | jq -r .message)"; exit 1
+            fi
+          done
+          echo "::error::the new pod was not ready within 200 s; the old one keeps serving"
+          exit 1
+
+      - name: Upload the build for "Download website"
+        # The .nl build: the manager's download is one site for now.
+        continue-on-error: true
+        env:
+          MN_DEPLOY_TOKEN: ${{ secrets.MN_DEPLOY_TOKEN }}
+        run: |
+          rm -rf build build.zip
+          id=$(docker create "$IMAGE:${{ steps.tag.outputs.tag }}")
+          docker cp "$id:/usr/share/nginx/html/nl" build
+          docker rm "$id" > /dev/null
+          # Precompressed copies are for nginx only; .htaccess was for the FTP hosting.
+          find build -type f \( -name '*.gz' -o -name '*.br' \) -delete
+          (cd build && zip -qr ../build.zip .)
+          curl -fsS -X POST "$MANAGER_URL/api/sites/$SLUG/build" \
+            -H "Authorization: Bearer $MN_DEPLOY_TOKEN" -H 'content-type: application/zip' \
+            --data-binary @build.zip
+          echo
+
+      - name: Check the three domains
+        run: |
+          # Each test host serves its own build: <html lang> and the canonical domain say which.
+          fail=0
+          for row in slopeworks.mn-platform.tech,nl,slopeworks.nl slopeworks-be.mn-platform.tech,nl,slopeworks.be slopeworks-eu.mn-platform.tech,en,slopeworks.eu; do
+            IFS=, read -r host lang domain <<< "$row"
+            page=$(curl -fsS --max-time 15 "https://$host/" || true)
+            if echo "$page" | grep -q "<html lang=\"$lang\"" &&
+               echo "$page" | grep -q "rel=\"canonical\" href=\"https://$domain/\""; then
+              echo "https://$host/ serves the $domain build ($lang)"
+            else
+              echo "::error::https://$host/ does not serve the $domain build ($lang)"; fail=1
+            fi
+          done
+          [ "$fail" = 0 ]
+          echo "::notice::live on the cluster: ${{ steps.tag.outputs.tag }}"

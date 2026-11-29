@@ -1,0 +1,35 @@
+# HTTPS through k3s's Traefik; cert-manager gets the certificate from Let's Encrypt.
+# The *.mn-platform.tech names work through the platform's wildcard DNS record, one per build
+# (deploy/nginx/default.conf.template). For the real domains, add slopeworks.<tld> and
+# www.slopeworks.<tld> to both lists once their DNS points at the VM: one domain at a time, so
+# the namespace's quota has room for the certificate solvers.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: slopeworks-site
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - slopeworks.mn-platform.tech
+        - slopeworks-be.mn-platform.tech
+        - slopeworks-eu.mn-platform.tech
+      secretName: slopeworks-site-tls
+  rules:
+    - host: slopeworks.mn-platform.tech
+      http: &site
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: slopeworks-site
+                port:
+                  name: http
+    - host: slopeworks-be.mn-platform.tech
+      http: *site
+    - host: slopeworks-eu.mn-platform.tech
+      http: *site

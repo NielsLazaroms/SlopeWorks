@@ -1,0 +1,133 @@
+# SlopeWorks in its container (deploy/README.md). Traefik terminates TLS in front of it.
+# ${CONTENT_HOST} and ${CONTENT_PATH} are filled in at start from the environment (Dockerfile).
+# This is the .htaccess of the FTP hosting in nginx form (public/.htaccess and what
+# scripts/localize-static.mjs appends to it).
+
+# Which build a host gets: the language, canonical URL, robots.txt, sitemap.xml and llms.txt are
+# baked into each one (DEPLOY.md). `.slopeworks.be` is the domain and its www. The
+# *.mn-platform.tech names are for testing before the DNS moves here.
+map $host $site {
+    hostnames;
+    default                          nl;
+    .slopeworks.be                   be;
+    .slopeworks.eu                   eu;
+    slopeworks-be.mn-platform.tech   be;
+    slopeworks-eu.mn-platform.tech   eu;
+}
+
+# Owner-editable content fetched from MnWebManager, kept briefly; on an emptyDir in the pod.
+# One site in the manager for all three domains: the texts of both languages are in it.
+proxy_cache_path /var/cache/nginx/content levels=1 keys_zone=content:1m max_size=20m
+                 inactive=30d use_temp_path=off;
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html/$site;
+    index index.html;
+
+    # Behind Traefik: no port in redirects, and absolute redirects would name the pod.
+    absolute_redirect off;
+
+    # Visitors on plain HTTP go to HTTPS. Traefik terminates TLS and says which one the visitor
+    # used. Let's Encrypt's HTTP-01 checks never reach this: during a challenge Traefik routes
+    # /.well-known/acme-challenge/ to cert-manager's solver. A request without the header (a
+    # local `docker run`, the kubelet's probes) is served as is.
+    if ($http_x_forwarded_proto = "http") {
+        return 301 https://$host$request_uri;
+    }
+    # One indexable host per domain: www goes to the bare domain (the canonicals name it).
+    if ($host ~* ^www\.(.+)$) {
+        return 301 https://$1$request_uri;
+    }
+
+    gzip on;
+    gzip_static on;
+    gzip_vary on;
+    gzip_comp_level 6;
+    gzip_min_length 256;
+    gzip_types text/plain text/css application/json application/javascript text/xml
+               application/xml image/svg+xml;
+
+    # The pages are prerendered with trailing slashes: /faq/ is /faq/index.html. /faq gets a 301
+    # to /faq/, as Apache did. HTML always revalidates, since it names the hashed files of its build.
+    location / {
+        if (-d $request_filename) {
+            rewrite [^/]$ $uri/ permanent;
+        }
+        include /etc/nginx/snippets/headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri $uri/index.html =404;
+    }
+
+    # Old comparison slug: one 301 straight to the canonical URL.
+    location ~ ^/vs-reisbureaus/?$ {
+        return 301 /vergelijken/;
+    }
+
+    # Fingerprinted build files (Angular hashes JS, CSS and font names): a year.
+    location ~* \.(js|css|woff2)$ {
+        include /etc/nginx/snippets/headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    # Images keep stable names: a month.
+    location ~* \.(webp|png|jpe?g|gif|svg|ico)$ {
+        include /etc/nginx/snippets/headers.conf;
+        add_header Cache-Control "public, max-age=2592000" always;
+    }
+
+    # The FTP hosting's Apache rules: not for visitors.
+    location ~ /\.ht {
+        return 404;
+    }
+
+    # Owner-editable content: from MnWebManager, cached 10 s, never lost. When the manager is
+    # unreachable or has nothing published for this site, the copy baked into the image is served.
+    location ~ "^/(mn-config\.json5|assets/i18n/[a-z-]+\.json)$" {
+        # A variable upstream is resolved per request (resolver below), so nginx starts even when
+        # the manager's host does not resolve.
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=60s ipv6=off;
+        set $content_host "${CONTENT_HOST}";
+        proxy_pass https://$content_host${CONTENT_PATH}$uri;
+        proxy_ssl_server_name on;
+        proxy_ssl_name $content_host;
+        proxy_set_header Host $content_host;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 3s;
+
+        proxy_cache content;
+        proxy_cache_key $uri;
+        # The upstream says no-cache; without this nginx would not cache at all.
+        proxy_ignore_headers Cache-Control Expires;
+        proxy_cache_valid 200 10s;
+        proxy_cache_revalidate on;
+        # After the 10 s the next visitor waits for the fresh copy (a few ms), so a publish shows on
+        # the first reload. A stale copy is still served when the manager is down.
+        proxy_cache_background_update off;
+        proxy_cache_lock on;
+        proxy_cache_use_stale error timeout http_500 http_502 http_503 http_504;
+
+        proxy_intercept_errors on;
+        error_page 403 404 500 502 503 504 = @baked;
+
+        proxy_hide_header Cache-Control;
+        include /etc/nginx/snippets/headers.conf;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Source "manager" always;
+    }
+
+    location @baked {
+        types {
+            application/json json;
+            text/plain json5;
+        }
+        include /etc/nginx/snippets/headers.conf;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Source "baked" always;
+        try_files $uri =404;
+    }
+
+    # Unknown paths: the prerendered 404 page (scripts/localize-static.mjs), with status 404.
+    error_page 404 /404.html;
+}

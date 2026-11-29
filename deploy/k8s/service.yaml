@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: slopeworks-site
+spec:
+  selector:
+    app: slopeworks-site
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

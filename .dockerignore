@@ -1,0 +1,12 @@
+# The image is built from the repository's files (Dockerfile); nothing local goes in.
+.git
+.angular
+.idea
+.vscode
+.claude
+node_modules
+dist
+deploy/.out
+# Firebase values reach the build as a BuildKit secret, never as a file in the context.
+.env
+src/environments/firebase.config.ts

@@ -27,6 +27,10 @@
       "slopeworks.nl": "nl",
       "slopeworks.be": "nl",
       "slopeworks.eu": "en",
+      // The test addresses on the platform cluster (deploy/README.md), one per build.
+      "slopeworks.mn-platform.tech": "nl",
+      "slopeworks-be.mn-platform.tech": "nl",
+      "slopeworks-eu.mn-platform.tech": "en",
     }
   },
   "defaults": {
