@@ -1,0 +1,13 @@
+# SlopeWorks on the platform (github.com/Mxndarijn/platform-manager): the namespace
+# app-slopeworks, made there by `tools/new-app.ps1 -Name slopeworks` with its quota and network
+# rules. Applied by hand when these files change; the image tag is CI's (deploy/README.md).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: app-slopeworks
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: slopeworks
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml

@@ -18,6 +18,8 @@
   settings: {
     name: "SlopeWorks",
     version: "1.0.0",
+    // MnWebManager's editor may show its edits in this site in a frame (src/app/preview).
+    previewOrigins: ["https://mnwebmanager.mn-platform.tech"],
   },
   language: {
     urlPattern: "assets/i18n/{locale}.json",
@@ -27,6 +29,10 @@
       "slopeworks.nl": "nl",
       "slopeworks.be": "nl",
       "slopeworks.eu": "en",
+      // The test addresses on the platform cluster (deploy/README.md), one per build.
+      "slopeworks.mn-platform.tech": "nl",
+      "slopeworks-be.mn-platform.tech": "nl",
+      "slopeworks-eu.mn-platform.tech": "en",
     }
   },
   "defaults": {
