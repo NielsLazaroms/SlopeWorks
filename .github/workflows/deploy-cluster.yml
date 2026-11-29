@@ -15,8 +15,7 @@ name: Deploy to the cluster
 
 on:
   push:
-    # mn-web-manager: only while this branch is tested; removed before it is merged.
-    branches: [main, mn-web-manager]
+    branches: [main]
   repository_dispatch:
     types: [content-published]
   workflow_dispatch:
