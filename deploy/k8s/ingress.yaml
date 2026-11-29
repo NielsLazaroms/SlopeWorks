@@ -25,6 +25,11 @@ spec:
         - slopeworks-be.mn-platform.tech
         - slopeworks-eu.mn-platform.tech
       secretName: slopeworks-site-tls
+    # The real domains, each its own certificate, added one at a time as their DNS moves here.
+    - hosts:
+        - slopeworks.eu
+        - www.slopeworks.eu
+      secretName: slopeworks-eu-tls
   rules:
     - host: slopeworks.mn-platform.nl
       http: &site
@@ -45,4 +50,8 @@ spec:
     - host: slopeworks-be.mn-platform.tech
       http: *site
     - host: slopeworks-eu.mn-platform.tech
+      http: *site
+    - host: slopeworks.eu
+      http: *site
+    - host: www.slopeworks.eu
       http: *site
