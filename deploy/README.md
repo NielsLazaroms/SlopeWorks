@@ -55,10 +55,13 @@ The pull secret `dockerhub` (a read-only Docker Hub token) was made once in the 
 
 ## Moving a domain here
 
-Once everything checks out on its test address, one domain at a time (`.eu` first, least traffic):
+In MnWebManager, SlopeWorks → Settings → Addresses: add the domain (`https://slopeworks.eu`) with
+its language and tick "On the cluster". The manager puts it, with its www and its own
+certificate, in the Ingress `slopeworks-site-domains` and shows what the DNS must say and where
+the domain stands. One domain at a time (`.eu` first, least traffic):
 1. lower the TTL of its A/AAAA records a day ahead;
-2. add `slopeworks.<tld>` and `www.slopeworks.<tld>` to `deploy/k8s/ingress.yaml`, apply;
-3. point A (`@` and `www`) at the cluster, 77.42.22.102. **Leave MX, SPF, DKIM and other TXT
-   records alone**: the mail stays where it is;
-4. check the certificate and the site, then submit the sitemap in Search Console;
+2. tick "On the cluster" for it in the manager;
+3. at the registrar, point A (`@` and `www`) at 77.42.22.102 and delete the AAAA records.
+   **Leave MX, SPF, DKIM and other TXT records alone**: the mail stays where it is;
+4. wait for "Live" in the manager, check the site, then submit the sitemap in Search Console;
 5. when all three are moved, remove `main.yml`'s FTP steps and the `FTP_*` secrets.
