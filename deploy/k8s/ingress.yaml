@@ -1,10 +1,8 @@
-# HTTPS through k3s's Traefik; cert-manager gets the certificates from Let's Encrypt.
-# The *.mn-platform.nl names work through the platform's wildcard DNS record, one per build
-# (deploy/nginx/default.conf.template). The old *.mn-platform.tech test addresses stay until about
-# December 2027: nginx redirects them to .nl. One certificate per domain, so a problem with one
-# never takes the other's down. The real domains (slopeworks.nl, .be, .eu) are not here:
-# MnWebManager keeps them in its own Ingress, slopeworks-site-domains, from the addresses marked
-# "on the cluster" in the site's settings.
+# HTTPS through k3s's Traefik; cert-manager gets the certificate from Let's Encrypt.
+# Only the old test addresses on mn-platform.tech are here, until about December 2027: nginx
+# redirects them to .nl. Where the site is reachable otherwise, its .nl test addresses and its
+# own domains, MnWebManager decides: the addresses marked "on the cluster" in the site's
+# settings, each in an Ingress of its own (slopeworks-site-domain-<n>). One removed there stops working.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -16,17 +14,12 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - slopeworks.mn-platform.nl
-        - slopeworks-be.mn-platform.nl
-        - slopeworks-eu.mn-platform.nl
-      secretName: slopeworks-site-nl-tls
-    - hosts:
         - slopeworks.mn-platform.tech
         - slopeworks-be.mn-platform.tech
         - slopeworks-eu.mn-platform.tech
       secretName: slopeworks-site-tls
   rules:
-    - host: slopeworks.mn-platform.nl
+    - host: slopeworks.mn-platform.tech
       http: &site
         paths:
           - path: /
@@ -36,12 +29,6 @@ spec:
                 name: slopeworks-site
                 port:
                   name: http
-    - host: slopeworks-be.mn-platform.nl
-      http: *site
-    - host: slopeworks-eu.mn-platform.nl
-      http: *site
-    - host: slopeworks.mn-platform.tech
-      http: *site
     - host: slopeworks-be.mn-platform.tech
       http: *site
     - host: slopeworks-eu.mn-platform.tech
