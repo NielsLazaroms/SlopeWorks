@@ -1,15 +1,10 @@
 # SlopeWorks on the platform cluster
 
-Next to the FTP hosting (`DEPLOY.md`, `.github/workflows/main.yml`), SlopeWorks runs on the
-platform cluster (github.com/Mxndarijn/platform-manager, namespace `app-slopeworks`), where the
-owner edits the texts in MnWebManager (site `slopeworks`). Until the domains' DNS points at the
-cluster, it is there on three test addresses, one per build:
-
-| Test address | Build | Becomes |
-|---|---|---|
-| https://slopeworks.mn-platform.nl | `.nl` (Dutch) | slopeworks.nl |
-| https://slopeworks-be.mn-platform.nl | `.be` (Dutch) | slopeworks.be |
-| https://slopeworks-eu.mn-platform.nl | `.eu` (English) | slopeworks.eu |
+SlopeWorks runs on the platform cluster (github.com/Mxndarijn/platform-manager, namespace
+`app-slopeworks`), where the owner edits the texts in MnWebManager (site `slopeworks`).
+slopeworks.nl, .be and .eu are served from there; where else the site answers (its test
+addresses on mn-platform.nl) is set in the manager's site settings: the addresses marked "on the
+cluster". The old `*.mn-platform.tech` test addresses redirect to .nl until about December 2027.
 
 ## How it works
 

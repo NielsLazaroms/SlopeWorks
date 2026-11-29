@@ -154,9 +154,9 @@ jobs:
 
       - name: Check the three domains
         run: |
-          # Each test host serves its own build: <html lang> and the canonical domain say which.
+          # Each domain serves its own build: <html lang> and the canonical domain say which.
           fail=0
-          for row in slopeworks.mn-platform.nl,nl,slopeworks.nl slopeworks-be.mn-platform.nl,nl,slopeworks.be slopeworks-eu.mn-platform.nl,en,slopeworks.eu; do
+          for row in slopeworks.nl,nl,slopeworks.nl slopeworks.be,nl,slopeworks.be slopeworks.eu,en,slopeworks.eu; do
             IFS=, read -r host lang domain <<< "$row"
             page=$(curl -fsS --max-time 15 "https://$host/" || true)
             if echo "$page" | grep -q "<html lang=\"$lang\"" &&

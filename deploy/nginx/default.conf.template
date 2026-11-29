@@ -20,11 +20,18 @@ map $host $site {
 proxy_cache_path /var/cache/nginx/content levels=1 keys_zone=content:1m max_size=20m
                  inactive=30d use_temp_path=off;
 
-# The old test addresses (mn-platform.tech, until about December 2027): the same page on .nl.
+# The old test addresses (mn-platform.tech, until about December 2027): the same page on the
+# domain they stood in for.
+map $host $real_domain {
+    slopeworks.mn-platform.tech      slopeworks.nl;
+    slopeworks-be.mn-platform.tech   slopeworks.be;
+    slopeworks-eu.mn-platform.tech   slopeworks.eu;
+}
+
 server {
     listen 80;
-    server_name ~^(?<test>slopeworks(-be|-eu)?)\.mn-platform\.tech$;
-    return 301 https://$test.mn-platform.nl$request_uri;
+    server_name slopeworks.mn-platform.tech slopeworks-be.mn-platform.tech slopeworks-eu.mn-platform.tech;
+    return 301 https://$real_domain$request_uri;
 }
 
 server {
