@@ -7,9 +7,9 @@ cluster, it is there on three test addresses, one per build:
 
 | Test address | Build | Becomes |
 |---|---|---|
-| https://slopeworks.mn-platform.tech | `.nl` (Dutch) | slopeworks.nl |
-| https://slopeworks-be.mn-platform.tech | `.be` (Dutch) | slopeworks.be |
-| https://slopeworks-eu.mn-platform.tech | `.eu` (English) | slopeworks.eu |
+| https://slopeworks.mn-platform.nl | `.nl` (Dutch) | slopeworks.nl |
+| https://slopeworks-be.mn-platform.nl | `.be` (Dutch) | slopeworks.be |
+| https://slopeworks-eu.mn-platform.nl | `.eu` (English) | slopeworks.eu |
 
 ## How it works
 
@@ -22,7 +22,7 @@ cluster, it is there on three test addresses, one per build:
 - **The `.htaccess` rules in nginx form:** www → bare domain (301), `/faq` → `/faq/` (301), the
   old `/vs-reisbureaus` → `/vergelijken/` (301), `404.html` with status 404, the same caching.
 - **Content.** nginx serves `/mn-config.json5` and `/assets/i18n/*.json` from MnWebManager
-  (`content.mn-platform.tech/sites/slopeworks`, cached 10 s), and the copy baked into the image
+  (`content.mn-platform.nl/sites/slopeworks`, cached 10 s), and the copy baked into the image
   when the manager can't be reached (`X-Content-Source: manager|baked`). A publish in the manager
   is visible on the next page load; the prerendered HTML catches up with the next build.
 - **Deploy.** `.github/workflows/deploy-cluster.yml`, on a push to `main`, a publish in the

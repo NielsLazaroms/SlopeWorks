@@ -13,8 +13,8 @@ import { appendFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFile
 import { dirname, join } from 'node:path';
 
 const repo = join(import.meta.dirname, '..');
-const manager = (process.env.MANAGER_URL || 'https://mnwebmanager.mn-platform.tech').replace(/\/$/, '');
-const contentUrl = (process.env.CONTENT_URL || 'https://content.mn-platform.tech/sites/slopeworks').replace(/\/$/, '');
+const manager = (process.env.MANAGER_URL || 'https://mnwebmanager.mn-platform.nl').replace(/\/$/, '');
+const contentUrl = (process.env.CONTENT_URL || 'https://content.mn-platform.nl/sites/slopeworks').replace(/\/$/, '');
 const slug = contentUrl.split('/').pop();
 const token = process.env.MN_DEPLOY_TOKEN;
 const keepOwner = process.env.KEEP_OWNER === 'true';
