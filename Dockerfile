@@ -38,7 +38,7 @@ COPY deploy/nginx/default.conf.template /etc/nginx/templates/default.conf.templa
 COPY deploy/nginx/headers.conf /etc/nginx/snippets/headers.conf
 # Where the owner's published content comes from (MnWebManager). When it can't be reached, every
 # request falls back to the copy baked into this image.
-ENV CONTENT_HOST=content.mn-platform.tech \
+ENV CONTENT_HOST=content.mn-platform.nl \
     CONTENT_PATH=/sites/slopeworks \
     NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 EXPOSE 80

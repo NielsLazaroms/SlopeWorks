@@ -5,14 +5,14 @@
 
 # Which build a host gets: the language, canonical URL, robots.txt, sitemap.xml and llms.txt are
 # baked into each one (DEPLOY.md). `.slopeworks.be` is the domain and its www. The
-# *.mn-platform.tech names are for testing before the DNS moves here.
+# *.mn-platform.nl names are for testing before the DNS moves here.
 map $host $site {
     hostnames;
     default                          nl;
     .slopeworks.be                   be;
     .slopeworks.eu                   eu;
-    slopeworks-be.mn-platform.tech   be;
-    slopeworks-eu.mn-platform.tech   eu;
+    slopeworks-be.mn-platform.nl   be;
+    slopeworks-eu.mn-platform.nl   eu;
 }
 
 # Owner-editable content fetched from MnWebManager, kept briefly; on an emptyDir in the pod.
@@ -20,8 +20,15 @@ map $host $site {
 proxy_cache_path /var/cache/nginx/content levels=1 keys_zone=content:1m max_size=20m
                  inactive=30d use_temp_path=off;
 
+# The old test addresses (mn-platform.tech, until about December 2027): the same page on .nl.
 server {
     listen 80;
+    server_name ~^(?<test>slopeworks(-be|-eu)?)\.mn-platform\.tech$;
+    return 301 https://$test.mn-platform.nl$request_uri;
+}
+
+server {
+    listen 80 default_server;
     server_name _;
     root /usr/share/nginx/html/$site;
     index index.html;
