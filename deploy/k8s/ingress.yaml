@@ -2,9 +2,9 @@
 # The *.mn-platform.nl names work through the platform's wildcard DNS record, one per build
 # (deploy/nginx/default.conf.template). The old *.mn-platform.tech test addresses stay until about
 # December 2027: nginx redirects them to .nl. One certificate per domain, so a problem with one
-# never takes the other's down. For the real domains, add slopeworks.<tld> and
-# www.slopeworks.<tld> (their own tls entry) once their DNS points at the VM: one domain at a
-# time, so the namespace's quota has room for the certificate solvers.
+# never takes the other's down. The real domains (slopeworks.nl, .be, .eu) are not here:
+# MnWebManager keeps them in its own Ingress, slopeworks-site-domains, from the addresses marked
+# "on the cluster" in the site's settings.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -25,11 +25,6 @@ spec:
         - slopeworks-be.mn-platform.tech
         - slopeworks-eu.mn-platform.tech
       secretName: slopeworks-site-tls
-    # The real domains, each its own certificate, added one at a time as their DNS moves here.
-    - hosts:
-        - slopeworks.eu
-        - www.slopeworks.eu
-      secretName: slopeworks-eu-tls
   rules:
     - host: slopeworks.mn-platform.nl
       http: &site
@@ -50,8 +45,4 @@ spec:
     - host: slopeworks-be.mn-platform.tech
       http: *site
     - host: slopeworks-eu.mn-platform.tech
-      http: *site
-    - host: slopeworks.eu
-      http: *site
-    - host: www.slopeworks.eu
       http: *site
