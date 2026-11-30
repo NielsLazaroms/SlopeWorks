@@ -20,6 +20,32 @@
     version: "1.0.0",
     // MnWebManager's editor may show its edits in this site in a frame (src/app/preview).
     previewOrigins: ["https://mnwebmanager.mn-platform.nl", "https://mnwebmanager.mn-platform.tech"],
+    // How MnWebManager's editor shows this content: names for the parts and lists, which field
+    // names an item and holds its photo, and what only a developer changes. MnWebManager
+    // docs/editor-descriptions.md.
+    editor: {
+      sections: {
+        "overrides.root.home": "Homepage",
+        "overrides.root.contact": "Contact",
+        "overrides.root.navbar": "Menu",
+        "overrides.root.footer": "Voettekst",
+        "defaults": "Formuliervelden (voor de ontwikkelaar)",
+      },
+      collections: {
+        "overrides.root.home.destinations-section.app-destinations-section.cards": {
+          label: "Bestemmingen", item: "Bestemming", page: "/", title: "name", photo: "imageUrl",
+          fields: { country: "Land", name: "Naam", tagline: "Korte zin", linkText: "Tekst op de link", imageUrl: "Foto", imageAlt: "Fotobeschrijving" },
+        },
+        "overrides.root.home.proof-section.app-proof-section.cards": {
+          label: "Ervaringen", item: "Ervaring", page: "/", title: "title", photo: "imageUrl",
+          fields: { tag: "Label", title: "Titel", body: "Tekst", stamp: "Stempel", imageUrl: "Foto", imageAlt: "Fotobeschrijving" },
+        },
+        "overrides.root.home.why-section.app-why-section.us.items": { label: "Waarom SlopeWorks", item: "Punt" },
+        "overrides.root.home.why-section.app-why-section.them.items": { label: "Waarom niet een ander", item: "Punt" },
+        "overrides.root.navbar.app-navbar.navItems": { label: "Menu", item: "Menu-item", title: "label", fields: { label: "Tekst" } },
+        "overrides.root.footer.app-footer.links": { label: "Links in de voettekst", item: "Link", title: "label", fields: { label: "Tekst" } },
+      },
+    },
   },
   language: {
     urlPattern: "assets/i18n/{locale}.json",
