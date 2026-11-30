@@ -46,14 +46,10 @@ immediately.
 
 ## Hosting
 
-There is no CI deploy workflow: the host pulls the repository and the release is
-confirmed there. Each build must end up in its own web root:
-`/domains/slopeworks.{nl,be,eu}/public_html/`.
-
-> **Hosting prerequisite:** `slopeworks.be` and `slopeworks.eu` must be set up
-> as **separate domains with their own `public_html`** in the hosting panel —
-> not as aliases/pointers of `slopeworks.nl`. As an alias they keep serving the
-> `.nl` build (Dutch, canonical → `.nl`) no matter what is deployed.
+The site runs on the platform cluster: `.github/workflows/deploy-cluster.yml`
+builds all three domains into one image, and nginx serves each domain its own
+build. The texts are edited in MnWebManager. How the deploy, the content sync and
+moving a domain work: see `deploy/README.md`.
 
 Every build's `.htaccess` 301-redirects `www.<domain>` to the bare domain.
 
@@ -108,4 +104,5 @@ Submit each domain's sitemap in **its own Google Search Console property**:
 Day-to-day work happens on `development`. The `weekly-merge` workflow
 (`.github/workflows/weekly-merge.yml`) merges `development` into `main` every
 Monday at 06:00 UTC, but only when `development` has commits that `main`
-lacks. Deploying `main` happens on the host (pull, then confirm).
+lacks. Every push to `main` deploys to the cluster; the weekly merge starts that deploy
+itself, because its own push can't trigger workflows.

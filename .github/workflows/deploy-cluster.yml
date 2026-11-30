@@ -1,6 +1,5 @@
 # Builds the three domains (.nl, .be, .eu) into one image and puts it live on the platform
-# cluster (deploy/README.md). Next to main.yml, which keeps uploading to the FTP hosting until the
-# domains' DNS points at the cluster.
+# cluster (deploy/README.md):
 #   - on a push to main;
 #   - when the owner publishes in MnWebManager (repository_dispatch `content-published`), so the
 #     prerendered pages carry the new texts (visitors already see them through the content proxy);

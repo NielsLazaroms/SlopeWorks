@@ -59,4 +59,4 @@ the domain stands. One domain at a time (`.eu` first, least traffic):
 3. at the registrar, point A (`@` and `www`) at 77.42.22.102 and delete the AAAA records.
    **Leave MX, SPF, DKIM and other TXT records alone**: the mail stays where it is;
 4. wait for "Live" in the manager, check the site, then submit the sitemap in Search Console;
-5. when all three are moved, remove `main.yml`'s FTP steps and the `FTP_*` secrets.
+5. when all three are moved, remove the `FTP_*` secrets (the FTP workflow `main.yml` is gone).
