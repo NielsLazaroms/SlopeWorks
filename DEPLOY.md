@@ -1,8 +1,8 @@
 # Deploy
 
 SlopeWorks ships as **static prerendered HTML** (Angular SSG). There is no Node
-server at runtime — each build produces a folder of static files that is uploaded
-to the matching domain's web root (e.g. `public_html`) over FTP.
+server at runtime — each build produces a folder of static files that is served
+from the matching domain's web root (e.g. `public_html`).
 
 There are **three domains, two languages**, so there are **three builds** — one
 per domain. Each build bakes its own language, canonical URL, `robots.txt`, and
@@ -44,15 +44,16 @@ The per-domain builds simply make the *static* HTML match what the browser
 resolves, so there is no language flash and crawlers see the right language
 immediately.
 
-## CI deploy
+## Hosting
 
-`.github/workflows/main.yml` runs `npm run build:all` and uploads each build to
-its own web root: `/domains/slopeworks.{nl,be,eu}/public_html/`.
+There is no CI deploy workflow: the host pulls the repository and the release is
+confirmed there. Each build must end up in its own web root:
+`/domains/slopeworks.{nl,be,eu}/public_html/`.
 
 > **Hosting prerequisite:** `slopeworks.be` and `slopeworks.eu` must be set up
 > as **separate domains with their own `public_html`** in the hosting panel —
 > not as aliases/pointers of `slopeworks.nl`. As an alias they keep serving the
-> `.nl` build (Dutch, canonical → `.nl`) no matter what CI uploads.
+> `.nl` build (Dutch, canonical → `.nl`) no matter what is deployed.
 
 Every build's `.htaccess` 301-redirects `www.<domain>` to the bare domain.
 
@@ -107,4 +108,4 @@ Submit each domain's sitemap in **its own Google Search Console property**:
 Day-to-day work happens on `development`. The `weekly-merge` workflow
 (`.github/workflows/weekly-merge.yml`) merges `development` into `main` every
 Monday at 06:00 UTC, but only when `development` has commits that `main`
-lacks. A push to `main` (automated or manual) triggers the FTP deploy.
+lacks. Deploying `main` happens on the host (pull, then confirm).

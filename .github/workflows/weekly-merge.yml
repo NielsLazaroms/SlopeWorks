@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: weekly-merge
@@ -50,8 +49,3 @@ jobs:
           git merge --no-ff --no-edit origin/development
           git push origin main
 
-      - name: Trigger deploy
-        if: steps.diff.outputs.has_changes == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run main.yml --ref main
