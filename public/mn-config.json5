@@ -20,6 +20,8 @@
     version: "1.0.0",
     // MnWebManager's editor may show its edits in this site in a frame (src/app/preview).
     previewOrigins: ["https://mnwebmanager.mn-platform.nl", "https://mnwebmanager.mn-platform.tech"],
+    // The contact form goes here; MnWebManager mails it to SlopeWorks with the visitor as Reply-To.
+    contactForm: { endpoint: "https://mnwebmanager.mn-platform.nl/api/forms/slopeworks" },
     // How MnWebManager's editor shows this content: names for the parts and lists, which field
     // names an item and holds its photo, and what only a developer changes. MnWebManager
     // docs/editor-descriptions.md.

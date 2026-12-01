@@ -49,6 +49,26 @@
       <div role="status" class="flex flex-col gap-4">
         <p class="font-display font-semibold text-xl text-ink">{{ 'home.contact.form.success.title' | mnTranslate }}</p>
         <p class="text-body leading-relaxed text-text-grey">{{ 'home.contact.form.success.body' | mnTranslate }}</p>
+        <!-- The visitor gets no confirmation email, so the page shows what was sent -->
+        @if (sentData(); as sent) {
+          <div class="rounded-xl bg-paper-band p-4 text-sm leading-relaxed text-ink">
+            <p class="font-semibold mb-2">{{ 'home.contact.form.success.summary' | mnTranslate }}</p>
+            <dl class="flex flex-col gap-2">
+              <div>
+                <dt class="text-text-grey">{{ 'home.contact.form.email.label' | mnTranslate }}</dt>
+                <dd>{{ sent.email }}</dd>
+              </div>
+              <div>
+                <dt class="text-text-grey">{{ 'home.contact.form.subject.label' | mnTranslate }}</dt>
+                <dd>{{ subjectOf(sent) }}</dd>
+              </div>
+              <div>
+                <dt class="text-text-grey">{{ 'home.contact.form.description.label' | mnTranslate }}</dt>
+                <dd class="whitespace-pre-line">{{ sent.message }}</dd>
+              </div>
+            </dl>
+          </div>
+        }
         <button type="button" class="w-fit text-sm font-semibold text-ink underline underline-offset-4 decoration-ink/25 transition-colors hover:text-dark-yellow"
                 (click)="writeAnother()">
           {{ 'home.contact.form.success.again' | mnTranslate }}
@@ -88,13 +108,14 @@
         }
       </p>
 
-      <!-- Why the form was not sent: missing fields, or a failed save with the
-           direct address as fallback. -->
+      <!-- Why the form was not sent: missing fields, or a failed send with the
+           direct address as fallback; that link opens a mail with the text in it. -->
       @if (visibleFormMessageKey; as messageKey) {
         <p role="alert" class="mt-6 rounded-xl bg-paper-band p-4 text-sm leading-relaxed text-ink">
           {{ messageKey | mnTranslate }}
           @if (messageKey !== 'home.contact.form.incomplete') {
-            <a [href]="'mailto:' + componentConfig.contactEmail" class="font-semibold underline underline-offset-2">{{ componentConfig.contactEmail }}</a>.
+            <a [href]="mailLink()" class="font-semibold underline underline-offset-2">{{ componentConfig.contactEmail }}</a>.
+            {{ 'home.contact.form.error.prefilled' | mnTranslate }}
           }
         </p>
       }
@@ -107,7 +128,7 @@
         }
       </button>
 
-      <!-- Privacy notice at the point of collection: the message is stored by
+      <!-- Privacy notice at the point of collection: the message is kept by
            SlopeWorks, so link the statement that covers how that data is handled. -->
       <p class="mt-5 text-xs leading-relaxed text-text-grey">
         {{ 'home.contact.form.privacyNotice' | mnTranslate }}<a routerLink="/privacy"
