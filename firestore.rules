@@ -20,19 +20,6 @@ service cloud.firestore {
       return text(d.locale, 10) && text(d.domain, 100) && d.createdAt == request.time;
     }
 
-    match /ContactForm/{id} {
-      allow read, update, delete: if false;
-      allow create: if request.resource.data.keys().hasAll(
-          ['name', 'email', 'subject', 'message', 'locale', 'domain', 'createdAt'])
-        && request.resource.data.keys().hasOnly(
-          ['name', 'email', 'subject', 'message', 'locale', 'domain', 'createdAt'])
-        && text(request.resource.data.name, 200)
-        && email(request.resource.data.email)
-        && text(request.resource.data.subject, 200)
-        && text(request.resource.data.message, 5000)
-        && validMeta(request.resource.data);
-    }
-
     // Destination names used by the Ski Trip Scan.
     function destinations() {
       return ['Mayrhofen', 'Zell am See-Kaprun', 'Sölden', 'Kitzbühel-Kirchberg', 'St. Anton', 'Gstaad'];

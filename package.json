@@ -41,7 +41,7 @@
     "firebase": "^12.19.0",
     "gsap": "^3.14.2",
     "lucide": "^1.55.0",
-    "mn-angular-lib": "^2.0.65",
+    "mn-angular-lib": "^2.0.68",
     "postcss": "^8.5.6",
     "rxjs": "~7.8.0",
     "tailwind-merge": "^3.4.0",
