@@ -55,7 +55,8 @@ Every build's `.htaccess` 301-redirects `www.<domain>` to the bare domain.
 
 ## Firebase config
 
-The contact form stores messages in Firestore. Its config is generated into
+The Ski Trip Scan stores its results in Firestore (the contact form goes to
+MnWebManager, `settings.contactForm` in `public/mn-config.json5`). Its config is generated into
 `src/environments/firebase.config.ts` by `scripts/firebase-config.mjs`, which
 runs before `start`, `build*` and `test`. Locally it reads `.env` (copy
 `.env.example`); in CI it reads the `FIREBASE_*` GitHub secrets. Both `.env` and

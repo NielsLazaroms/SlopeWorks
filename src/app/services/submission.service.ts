@@ -15,18 +15,6 @@ export const SUBMISSION_EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export const notBlank: ValidatorFn = control =>
   typeof control.value === 'string' && control.value.trim() ? null : {required: true};
 
-/** A message sent through the contact form. */
-export interface ContactSubmission {
-  /** Visitor's name. */
-  name: string;
-  /** Address to reply to. */
-  email: string;
-  /** Short subject line. */
-  subject: string;
-  /** Message body. */
-  message: string;
-}
-
 /**
  * A completed Ski Trip Scan in readable form (names and answer texts in the
  * visitor's language), so it can be read straight from the console.
@@ -63,7 +51,8 @@ export interface QuizSubmission extends QuizScan {
 }
 
 /**
- * Stores form submissions in Firestore.
+ * Stores Ski Trip Scan submissions in Firestore. (The contact form goes to
+ * MnWebManager instead: see the contact section.)
  *
  * The Firebase SDK is imported dynamically on the first submit, so it never
  * ends up in the main bundle or in the prerendered HTML. Documents are
@@ -80,15 +69,6 @@ export class SubmissionService {
 
   /** Lazily created Firestore instance, shared across submissions. */
   private firestore?: Promise<Firestore>;
-
-  /**
-   * Saves a contact-form message to the `ContactForm` collection.
-   *
-   * @param submission The validated form values.
-   */
-  async submitContact(submission: ContactSubmission): Promise<void> {
-    await this.add('ContactForm', submission.subject, {...submission});
-  }
 
   /**
    * Saves every completed Ski Trip Scan, without personal details, to the
