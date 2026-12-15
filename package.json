@@ -58,5 +58,8 @@
     "sharp": "^0.35.3",
     "typescript": "~6.0.3",
     "vitest": "^4.0.8"
+  },
+  "overrides": {
+    "zod": "^4.6.7"
   }
 }

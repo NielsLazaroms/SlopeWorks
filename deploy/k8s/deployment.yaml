@@ -25,8 +25,20 @@ spec:
       # (deploy/README.md).
       imagePullSecrets:
         - name: dockerhub
+      # nginx never talks to the Kubernetes API.
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: nginx
+          # The nginx image starts as root (port 80, its entrypoint writes conf.d) and its workers
+          # switch to the nginx user; it keeps only the rights that needs, and can gain no more.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, SETUID, SETGID, NET_BIND_SERVICE]
           # CI sets the tag through MnWebManager (deploy/README.md); `init` is a plain nginx
           # placeholder for the very first apply.
           image: docker.io/hephasoft/slopeworks-site:init

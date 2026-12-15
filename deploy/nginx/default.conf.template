@@ -6,6 +6,9 @@
 # Which build a host gets: the language, canonical URL, robots.txt, sitemap.xml and llms.txt are
 # baked into each one (DEPLOY.md). `.slopeworks.be` is the domain and its www. The
 # *.mn-platform.nl names are for testing before the DNS moves here.
+# No nginx version in the Server header and on error pages.
+server_tokens off;
+
 map $host $site {
     hostnames;
     default                          nl;

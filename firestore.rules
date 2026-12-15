@@ -37,6 +37,19 @@ service cloud.firestore {
         && score(s['Kitzbühel-Kirchberg']) && score(s['St. Anton']) && score(s['Gstaad']);
     }
 
+    // True when each of the 8 entries of `list` is a string of 1..max characters. Rules cannot
+    // loop, so the entries are checked one by one; the caller makes sure there are exactly 8.
+    function eightTexts(list, max) {
+      return text(list[0], max) && text(list[1], max) && text(list[2], max) && text(list[3], max)
+        && text(list[4], max) && text(list[5], max) && text(list[6], max) && text(list[7], max);
+    }
+
+    // The 8 answers as question label → answer text. Labels and texts come from the owner-editable
+    // i18n, so only their type and a generous length are checked, not the wording.
+    function validAnswers(a) {
+      return a is map && a.size() == 8 && eightTexts(a.keys(), 100) && eightTexts(a.values(), 500);
+    }
+
     // Fields of a readable Ski Trip Scan: names and answer texts in the visitor's language.
     function scanFields() {
       return ['match', 'alternative', 'tripStyle', 'budget', 'groupSize', 'budgetNote', 'answers', 'scores'];
@@ -50,7 +63,7 @@ service cloud.firestore {
         && text(d.budget, 200)
         && text(d.groupSize, 50)
         && d.budgetNote is bool
-        && d.answers is map && d.answers.size() == 8
+        && validAnswers(d.answers)
         && validScores(d.scores);
     }
 
